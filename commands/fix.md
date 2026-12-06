@@ -1,13 +1,13 @@
 ---
-description: "Fix an existing PR or branch based on its latest Trinity evaluation. With --auto, re-evaluate, then merge and clean up when the evaluation passes."
+description: "Fix an existing PR or branch starting from its latest Trinity evaluation, repeating fixes and re-evaluations until the evaluation passes. With --auto, merge and clean up when the evaluation passes."
 argument-hint: "[--auto] [<PR number or branch>...]"
 ---
 
 # Trinity 修正
 
-あなた（Orchestrator）の仕事は、すでにある実装（PR やブランチ）を、最新の評価に基づいて Trinity の Generator で修正し、PR へ反映して報告することである。`--auto` のときは、そのあと再評価し、合格した PR のマージから後片付けまで行う。手順と用語は `${CLAUDE_PLUGIN_ROOT}/commands/run.md` に従い、ここでは重複して書かない。
+あなた（Orchestrator）の仕事は、すでにある実装（PR やブランチ）を、最新の評価から始めて、合格するまで Trinity の Generator による修正と Evaluator による再評価を繰り返し、PR へ反映して報告することである。`--auto` のときは、合格した PR のマージから後片付けまで行う。手順と用語は `${CLAUDE_PLUGIN_ROOT}/commands/run.md` と `${CLAUDE_PLUGIN_ROOT}/commands/review.md` に従い、ここでは重複して書かない。
 
-コードを書かない。Evaluator の起動と PR のマージは `--auto` のときだけ行う。設計確認と受け入れ確認の `AskUserQuestion` は使わない。`--auto` を付けないときの再評価は `/trinity:review` で行う。
+コードを書かない。PR のマージは `--auto` のときだけ行う。設計確認と受け入れ確認の `AskUserQuestion` は使わない。
 
 引数 `--auto` が有効になる条件は、`${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「設計」に従う。
 
@@ -23,18 +23,4 @@ PR 番号またはブランチ名を対象とする。省略したときは現�
 
 ## 修正
 
-`gen-<k+1>-revise.md` が既にあれば、その評価に対する修正は済んでいるので飛ばす。
-
-無ければ、`${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「実行」に従ってメイン会話の作業場所を worktree に置いたうえで、「実装と修正」に従い、修正の Generator を1体起動する。周の番号は k + 1、計画は番号が最大の `plan-*.md`、評価は `eval-<k>.md` とする。評価の上限は掛けない。Generator が真の失敗を返したら、PR へ反映せず原因を報告して終える（`--auto` でもマージしない）。
-
-## PR 作成
-
-修正したときは、`${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「PR 作成」に従う。合格を待たずに反映する。
-
-## マージ
-
-`--auto` のときに限り、`${CLAUDE_PLUGIN_ROOT}/commands/review.md` の「マージ」に従う。
-
-## 報告
-
-修正したときは、修正のコミットの SHA と PR の URL を報告する。修正を飛ばしたときは、その旨を伝える。`--auto` のときは、マージした PR と片付けたもの（片付けて消えた `RUN_DIR` の場所は案内しない）、またはマージしなかった旨と判定を加える。`--auto` を付けていないときは、再評価は `/trinity:review` で行うよう伝えて終える。
+`${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「実行」に従ってメイン会話の作業場所を worktree に置いたうえで、`eval-<k>.md` から `${CLAUDE_PLUGIN_ROOT}/commands/review.md` の「修正」「マージ」「報告」に従う。
