@@ -1,11 +1,11 @@
 ---
-description: "Evaluate an existing PR or branch with Trinity's evaluators. With --fix, also fix it based on the evaluation. With --auto, merge and clean up when the evaluation passes."
+description: "Evaluate an existing PR or branch with Trinity's evaluators. With --fix, keep fixing and re-evaluating until the evaluation passes. With --auto, merge and clean up when the evaluation passes."
 argument-hint: "[--fix] [--auto] [<PR number or branch>...] [<additional requirement>]"
 ---
 
 # Trinity レビュー
 
-あなた（Orchestrator）の仕事は、すでにある実装（PR やブランチ）を Trinity の Evaluator で評価し、結果を報告し、`--fix` のときは修正まで、`--auto` のときは合格した PR のマージから後片付けまで行うことである。手順と用語は `${CLAUDE_PLUGIN_ROOT}/commands/run.md` に従い、ここでは重複して書かない。
+あなた（Orchestrator）の仕事は、すでにある実装（PR やブランチ）を Trinity の Evaluator で評価し、結果を報告し、`--fix` のときは合格するまで修正と再評価を繰り返し、`--auto` のときは合格した PR のマージから後片付けまで行うことである。手順と用語は `${CLAUDE_PLUGIN_ROOT}/commands/run.md` に従い、ここでは重複して書かない。
 
 コードを書かない。Generator の起動と、コミット・push・PR の作成やコメントは `--fix` のときだけ、PR のマージは `--auto` のときだけ行う。設計確認と受け入れ確認の `AskUserQuestion` も使わない。
 
@@ -29,7 +29,9 @@ PR 番号またはブランチ名を対象とする。省略したときは現�
 
 ## 修正
 
-`--fix` を付けたときに限り、評価を保存したあと、最も厳しい判定が `PASS` でなければ、保存した `eval-<k+1>.md` を最新の評価として（`fix.md` の k は k+1 に読み替える）、`${CLAUDE_PLUGIN_ROOT}/commands/fix.md` の「修正」と「PR 作成」に従って修正して PR へ反映する（準備は済んでいるので重ねない。修正したときに限り、PR が無ければ作る）。`PASS` なら修正しない。修正のあとの再評価は、`--auto` のときだけ次の「マージ」で行う。
+`--fix` を付けたときに限り（`--auto` の有無は問わない）、評価を保存したあと、`${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「実行」の「次の段の決め方」に従って、合格するか止まるまで修正（または計画・実装）と評価を繰り返す。上限もそれに従う。ここで書く計画にはタスクを置く。
+
+繰り返しを終えたとき、修正でコミットが進んでいれば、`${CLAUDE_PLUGIN_ROOT}/commands/fix.md` の「PR 作成」に従って PR へ反映する（修正したときに限り、PR が無ければ作る）。最初の評価が合格なら修正しない。
 
 ## マージ
 
@@ -41,4 +43,4 @@ PR 番号またはブランチ名を対象とする。省略したときは現�
 
 ## 報告
 
-判定と、観点ごとの指摘の要約、`eval-<k+1>.md` の場所をユーザーへ報告して終える。`--fix` で修正したときは、修正のコミットの SHA と PR の URL を加える。`--auto` でマージしたときは、マージした PR と片付けたものを加え、片付けて消えた `RUN_DIR` の場所は案内しない。`--auto` でマージしなかったときは、その旨と判定を伝える。マージしないときは、修正のあとの再評価は `/trinity:review` で、`--fix` を付けていなければ修正は `/trinity:fix` で行うよう伝える。
+最新の評価の判定と、観点ごとの指摘の要約、その評価（番号が最大の `eval-*.md`）の場所をユーザーへ報告して終える。`--fix` で修正したときは、修正のコミットの SHA と PR の URL を加える。`--fix` で上限や Generator の失敗により止まったときは、マージせず、止まった旨を加える。`--auto` でマージしたときは、マージした PR と片付けたものを加え、片付けて消えた `RUN_DIR` の場所は案内しない。`--auto` でマージしなかったときは、その旨と判定を伝える。`--fix` を付けておらずマージもしないときは、修正は `/trinity:fix` で、修正のあとの再評価は `/trinity:review` で行うよう伝える。
